@@ -98,7 +98,7 @@ group('pickLine: no repeats within a game, deterministic, family and bowler', ()
   const mouthyPre = C.LINES.filter((x) => x.cat === 'pre' && x.gnome === 'mouthy' && !x.who).map((x) => x.id);
   const h = C.pickLine('pre', 'mouthy', C.mulberry32(2), mouthyPre.slice(), false, null, 'm');
   assert(h && mouthyPre.indexOf(h.id) < 0);
-  const mouthyHit = C.LINES.filter((x) => x.cat === 'hit' && x.gnome === 'mouthy' && !x.who).map((x) => x.id);
+  const mouthyHit = C.LINES.filter((x) => x.cat === 'hit' && x.gnome === 'mouthy' && (!x.who || x.who === 'w')).map((x) => x.id);
   assert.strictEqual(C.pickLine('hit', 'mouthy', C.mulberry32(2), mouthyHit, false, null, 'w'), null);
   // family mode only yields clean clips
   const fr = C.mulberry32(3), fu = [];
@@ -147,18 +147,18 @@ group('script and audio files', () => {
     if (l.family) need.push(l.id + '_f');
     if (l.her) need.push(l.id + '_w');
     if (l.her_f) need.push(l.id + '_wf');
-    assert(l.text.split(' ').length <= 12, l.id);
+    assert(l.text.split(" ").length <= 16, l.id);
   });
   assert(C.LINES.length >= 330, 'line count ' + C.LINES.length);
   const shared = C.LINES.filter((l) => !l.who).length;
-  assert(shared >= 280);
+  assert(shared >= 270);
   assert(C.LINES.filter((l) => l.family).length >= 120, 'cheeky lines with family versions');
   need.forEach((c) => {
     assert(fs.existsSync(path.join(__dirname, 'audio', c + '.mp3')), 'audio ' + c);
-    assert(C.VOICE[c] > 300 && C.VOICE[c] < 6000, 'duration ' + c);
+    assert(C.VOICE[c] > 300 && C.VOICE[c] < 9000, 'duration ' + c);
   });
   const total = fs.readdirSync(path.join(__dirname, 'audio')).reduce((s, f) => s + fs.statSync(path.join(__dirname, 'audio', f)).size, 0);
-  assert(total < 6 * 1024 * 1024, 'audio size ' + total);
+  assert(total < 9 * 1024 * 1024, 'audio size ' + total);
   console.log('   ', C.LINES.length, 'lines,', need.length, 'clips,', (total / 1048576).toFixed(2), 'MB');
 });
 group('ascii and head tags', () => {

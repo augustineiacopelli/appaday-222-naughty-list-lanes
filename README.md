@@ -13,7 +13,7 @@ Modes: Quick Game, Pass the Phone (2 to 4 named bowlers, each picks Santa or Mrs
 
 ## The gnomes
 
-Mouthy (head pin), Nervous, Sassy, Old Timer, Posh, Tough Guy, Romantic, Sleepy, and the twins Pip and Pep. They have 336 voiced lines between them: 280 for everyone, 28 only Santa hears, 28 only Mrs. Claus hears, and 10 shared lines reworded for her. 141 lines have separate Grown-ups and Family versions. A line is never repeated within a game; when a gnome runs out, another gnome speaks up or it stays quiet. Every line is captioned in a speech bubble over the speaker, so the game works with the sound off. A Gnome Cam split screen (top on phones, right side on wide screens) shows them up close: they taunt, dance when you miss, cover their eyes as the ball arrives, flail as they fall and lie there with X eyes. Only one gnome talks at a time.
+Mouthy (head pin), Nervous, Sassy, Old Timer, Posh, Tough Guy, Romantic, Sleepy, and the twins Pip and Pep. They have 456 voiced lines between them: 278 for everyone, 90 only Santa hears, 88 only Mrs. Claus hears, and 10 shared lines reworded for her. 218 lines have separate Grown-ups and Family versions. Every line is delivered with real pauses at commas and periods and extra punch on the exclamations. A line is never repeated within a game; when a gnome runs out, another gnome speaks up or it stays quiet. Every line is captioned in a speech bubble over the speaker, so the game works with the sound off. A Gnome Cam split screen (top on phones, right side on wide screens) shows them up close: they taunt, dance when you miss, cover their eyes as the ball arrives, flail as they fall and lie there with X eyes. Only one gnome talks at a time.
 
 ## Workshop
 
