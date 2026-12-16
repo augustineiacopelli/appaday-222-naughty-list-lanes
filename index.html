@@ -55,7 +55,7 @@ header.top{flex:0 0 auto;background:var(--accent);padding-top:env(safe-area-inse
 #divider{position:absolute;background:linear-gradient(90deg,#ffcc4d,#e53935,#43a047);pointer-events:none;z-index:2}
 #gcamLabel{position:absolute;z-index:2;font-size:.68rem;font-weight:800;letter-spacing:.5px;color:#ffcc4d;background:rgba(10,18,36,.7);padding:2px 8px;border-radius:999px;pointer-events:none}
 #bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.bub{position:absolute;max-width:min(62vw,280px);background:#fff;color:#141414;border-radius:14px;padding:6px 10px;font-size:.88rem;font-weight:700;line-height:1.25;box-shadow:0 3px 10px rgba(0,0,0,.4);transform:translate(-50%,-100%);transition:opacity .25s}
+.bub{position:absolute;z-index:5;opacity:1;max-width:min(70vw,300px);background:#fff;color:#141414;border:2px solid #141414;border-radius:14px;padding:7px 11px;font-size:.95rem;font-weight:700;line-height:1.25;box-shadow:0 3px 10px rgba(0,0,0,.4);transform:translate(-50%,-100%);transition:opacity .25s}
 .bub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .bub .who{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.6px;opacity:.65}
 #toasts{position:absolute;left:0;right:0;top:10px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
@@ -162,7 +162,7 @@ input[type=range]{width:140px;min-height:44px}
   <div id="meter" hidden><i id="meterFill"></i></div>
   <div id="rcpad" hidden><span id="rcText">RC: drag or tilt to steer</span></div>
 </div>
-<footer class="foot">Naughty List Lanes &middot; <a href="https://augustineiacopelli.github.io/appaday/">AppADay portfolio</a> &middot; Version 2026-12-15.3</footer>
+<footer class="foot">Naughty List Lanes &middot; <a href="https://augustineiacopelli.github.io/appaday/">AppADay portfolio</a> &middot; Version 2026-12-15.4</footer>
 </div>
 
 <div class="ov" id="ovAge" hidden role="dialog" aria-modal="true" aria-labelledby="ageH">
@@ -2016,7 +2016,13 @@ function showBubble(line) {
   bubbles.forEach((b) => b.el.remove()); bubbles.clear(); bubblesEl.innerHTML = '';
   bubblesEl.appendChild(d); bubbles.set(line, {el: d, pin: gnomeOfPin[line.gnome], born: performance.now()});
 }
-function hideBubble(line) { const b = bubbles.get(line); if (!b) return; b.el.style.opacity = '0'; setTimeout(() => b.el.remove(), 300); bubbles.delete(line); }
+// captions stay up long enough to read, even after a short clip ends
+function hideBubble(line) {
+  const b = bubbles.get(line); if (!b) return;
+  const readMs = 1400 + line.text.length * 45, wait = Math.max(0, b.born + readMs - performance.now());
+  setTimeout(() => { if (bubbles.get(line) !== b) return; b.el.style.opacity = '0'; setTimeout(() => b.el.remove(), 300); bubbles.delete(line); }, wait / TEST.speed);
+}
+function bubblePin() { let pin = 0; bubbles.forEach((b) => { pin = b.pin; }); return pin; }
 const tmpV = new THREE.Vector3();
 function placeBubbles() {
   const w = stageEl.clientWidth, h = stageEl.clientHeight;
@@ -2027,6 +2033,7 @@ function placeBubbles() {
     let x = r[0] + (tmpV.x * 0.5 + 0.5) * r[2], y = r[1] + (-tmpV.y * 0.5 + 0.5) * r[3];
     const visible = tmpV.z < 1 && m.visible;
     if (!visible) { x = r[0] + r[2] / 2; y = r[1] + r[3] * 0.4; }
+    if (gcHT > 0.2) { x = r[0] + r[2] / 2; y = r[1] + r[3] - 36; }   // close-up: caption sits low so it never covers the talker's face
     const bw = b.el.offsetWidth;
     x = Math.max(r[0] + bw / 2 + 6, Math.min(r[0] + r[2] - bw / 2 - 6, x));
     const top = (!VIEW.wide && !$('chips').hidden) ? 56 : 8;
@@ -2261,7 +2268,7 @@ function fovFor(aspect) { return aspect < 0.5 ? 30 : 26; }
 // split screen: the lane, and a gnome cam on the rack (top on phones held upright, right side when wide)
 const gcam = new THREE.PerspectiveCamera(30, 1, 0.05, 30);
 let VIEW = {lane: [0, 0, 1, 1], gnome: [0, 0, 1, 1], wide: false};
-let gnomeCamShake = 0, gcamDist = 2, gcD = 2, gcDistT = 2;
+let gnomeCamShake = 0, gcamDist = 2, gcD = 2, gcDistT = 2, gcH = 0.1, gcHT = 0.1;
 const gcFocus = new THREE.Vector3(0, 0.19, -18.68), gcFocusT = new THREE.Vector3(0, 0.19, -18.68);
 function resize() {
   const w = stageEl.clientWidth || 1, h = stageEl.clientHeight || 1;
@@ -2269,7 +2276,7 @@ function resize() {
   renderer.setSize(w, h, false);
   const wide = w / h > 1.05;
   if (wide) { const gw = Math.round(w * 0.46); VIEW = {wide, lane: [0, 0, w - gw, h], gnome: [w - gw, 0, gw, h]}; }
-  else { const gh = Math.round(h * 0.4); VIEW = {wide, gnome: [0, 0, w, gh], lane: [0, gh, w, h - gh]}; }
+  else { const gh = Math.round(h * (h > w * 1.6 ? 0.34 : 0.4)); VIEW = {wide, gnome: [0, 0, w, gh], lane: [0, gh, w, h - gh]}; }
   const L = VIEW.lane, Gv = VIEW.gnome;
   camera.aspect = L[2] / L[3]; camera.fov = fovFor(camera.aspect); camera.updateProjectionMatrix();
   gcam.aspect = Gv[2] / Gv[3];
@@ -2361,16 +2368,16 @@ function frame() {
   gnomeCamShake = Math.max(0, gnomeCamShake - rawDt);
   const sh = gnomeCamShake * 0.02;
   // when a gnome talks between throws, the gnome cam pushes in for a close-up
-  const spk = Snd.speaking ? gnomeOfPin[Snd.speaking.gnome] : 0;
+  const spk = Snd.speaking ? gnomeOfPin[Snd.speaking.gnome] : bubblePin();
   let wantFov = 28;
   if (spk && phase !== 'roll' && gnomeMesh[spk].visible && !sim.pinDown(spk) && sim.pins[spk].position.y > 0.05 && !motionOff()) {
     gnomeMesh[spk].userData.head.getWorldPosition(gcFocusT); gcFocusT.y = Math.max(0.16, gcFocusT.y - 0.075);
-    gcDistT = Math.max(0.9, -17.75 - gcFocusT.z); wantFov = gcam.aspect < 1 ? 22 : 17;
-  } else { gcFocusT.set(0, 0.19, -18.68); gcDistT = gcamDist; }
+    gcDistT = Math.max(0.9, -17.75 - gcFocusT.z); wantFov = gcam.aspect < 1 ? 22 : 17; gcHT = 0.3;
+  } else { gcFocusT.set(0, 0.19, -18.68); gcDistT = gcamDist; gcHT = 0.1; }
   const gk = motionOff() ? 1 : 1 - Math.pow(0.04, rawDt);
-  gcFocus.lerp(gcFocusT, gk); gcD += (gcDistT - gcD) * gk;
+  gcFocus.lerp(gcFocusT, gk); gcD += (gcDistT - gcD) * gk; gcH += (gcHT - gcH) * gk;
   if (Math.abs(gcam.fov - wantFov) > 0.01) { gcam.fov += (wantFov - gcam.fov) * gk; gcam.updateProjectionMatrix(); }
-  gcam.position.set(gcFocus.x * 0.55 + Math.sin(tAll * 60) * sh, Math.max(0.2, gcFocus.y + 0.06 + gcD * 0.1 + Math.cos(tAll * 47) * sh), gcFocus.z + gcD);
+  gcam.position.set(gcFocus.x * 0.55 + Math.sin(tAll * 60) * sh, Math.max(0.2, gcFocus.y + 0.06 + gcD * gcH + Math.cos(tAll * 47) * sh), gcFocus.z + gcD);
   gcam.lookAt(gcFocus);
   renderer.shadowMap.needsUpdate = true;
   renderer.setScissorTest(true);
