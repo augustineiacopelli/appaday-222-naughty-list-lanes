@@ -99,6 +99,14 @@ html.ios-app .ov{padding-bottom:calc(60vh + 45vh)}
 .up .nm{font-weight:800}
 .up .lv{font-size:.75rem;color:var(--gold);margin-left:6px}
 .up .ds{grid-column:1 / -1;color:var(--muted);font-size:.86rem;margin:0}
+.wseg{display:flex;flex-wrap:wrap}.wseg .btn{min-width:0;flex:1 1 56px;padding:0 6px}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 6px}
+.skin{display:grid;grid-template-columns:56px 1fr;gap:2px 10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px}
+.skin.on{border-color:var(--gold)}
+.skin img{grid-row:1 / span 2;border-radius:50%}
+.skin .nm{font-weight:800;overflow-wrap:anywhere}
+.skin .ds{color:var(--muted);font-size:.8rem;line-height:1.25}
+.skin .btn{grid-column:1 / -1;margin-top:6px}
 .up .acts{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);min-height:48px}
 .set:first-of-type{border-top:0}
@@ -154,7 +162,7 @@ input[type=range]{width:140px;min-height:44px}
   <div id="meter" hidden><i id="meterFill"></i></div>
   <div id="rcpad" hidden><span id="rcText">RC: drag or tilt to steer</span></div>
 </div>
-<footer class="foot">Naughty List Lanes &middot; <a href="https://augustineiacopelli.github.io/appaday/">AppADay portfolio</a> &middot; Version 2026-12-15.2</footer>
+<footer class="foot">Naughty List Lanes &middot; <a href="https://augustineiacopelli.github.io/appaday/">AppADay portfolio</a> &middot; Version 2026-12-15.3</footer>
 </div>
 
 <div class="ov" id="ovAge" hidden role="dialog" aria-modal="true" aria-labelledby="ageH">
@@ -210,6 +218,11 @@ input[type=range]{width:140px;min-height:44px}
     <button class="x" data-close="ovShop" aria-label="Close">&times;</button>
     <h2 id="shopH">Workshop</h2>
     <p><span class="cookie" aria-hidden="true"></span> <b id="shopCookies">0</b> cookies. Strikes, spares and every gnome you flatten earn more.</p>
+    <h3>Ball Locker</h3>
+    <p>Pick a weight and a look for your Classic ball. Lighter balls roll faster and hook more; heavier ones hit harder and hold their line.</p>
+    <div class="seg wseg" id="shopWeights" role="group" aria-label="Ball weight"></div>
+    <p class="ds" id="shopWeightDesc"></p>
+    <div class="skins" id="shopSkins"></div>
     <h3>Balls</h3>
     <p>Special balls have a few charges per game. Equip one as your default, or pick it from the chips above the lane.</p>
     <div id="shopBalls"></div>
@@ -368,6 +381,27 @@ input[type=range]{width:140px;min-height:44px}
     mistletoe: {kind: 'perk', name: 'Mistletoe', family: 'Best Friends', price: [100, 250, 500], desc: 'When a gnome falls, a neighbor may follow its sweetheart down.'},
     stuffing: {kind: 'perk', name: 'Stocking Stuffer', family: 'Cookie Jar', price: [100, 250, 500], desc: 'Cookies +10, 20 or 30 percent.'}
   };
+  // ball weights: lighter balls roll faster and hook more, heavier ones hit harder and hold their line
+  var WEIGHTS = {
+    8: {kg: 3.63, speed: 1.08, hook: 1.25, desc: 'Light and lively: fastest and hooks the most, but gets knocked around by the gnomes.'},
+    10: {kg: 4.54, speed: 1.05, hook: 1.15, desc: 'Quick with a strong hook.'},
+    12: {kg: 5.44, speed: 1.02, hook: 1.07, desc: 'A touch quicker and hookier than standard.'},
+    14: {kg: 6.4, speed: 1, hook: 1, desc: 'The standard house weight.'},
+    16: {kg: 7.26, speed: 0.97, hook: 0.92, desc: 'Heavy hitter: slower and straighter, but plows through the rack.'}
+  };
+  // ball looks for the Classic ball (cosmetic only)
+  var SKINS = {
+    red: {name: 'Naughty Red', family: 'Naughty Red', price: 0, desc: 'The house ball. Swirly, shiny, a little scuffed.'},
+    peppermint: {name: 'Peppermint', family: 'Peppermint', price: 0, desc: 'Red and white pinwheel swirls.'},
+    cocoa: {name: 'Hot Cocoa', family: 'Hot Cocoa', price: 100, desc: 'Chocolate swirl with marshmallow flecks.'},
+    blue: {name: 'Blue Balls', family: 'Frostbite', price: 150, desc: 'Icy blue with frost cracks. Painful to look at.', fdesc: 'Icy blue with frost cracks.'},
+    golden: {name: 'Golden Globes', family: 'Gold Ornament', price: 200, desc: 'Mirror gold, like the good ornaments on the top branches.'},
+    sweater: {name: 'Ugly Sweater', family: 'Ugly Sweater', price: 200, desc: 'Knitted zigzags and snowflakes. Grandma approved.'},
+    gingerbread: {name: 'Gingerbread', family: 'Gingerbread', price: 250, desc: 'Iced gingerbread with gumdrop buttons.'},
+    jingle: {name: 'Jingle Balls', family: 'Jingle Bells', price: 250, desc: 'Green with gold bells all over. They make a racket.', fdesc: 'Green with gold bells all over.'},
+    galaxy: {name: 'Midnight Sleigh', family: 'Midnight Sleigh', price: 300, desc: 'Deep purple night sky full of stars.'},
+    naughtynice: {name: 'Naughty or Nice', family: 'Naughty or Nice', price: 400, desc: 'Half coal black, half snow white. Pick a side.'}
+  };
   function priceOf(id, level) { var u = UPGRADES[id]; return u && u.price[level - 1] !== undefined ? u.price[level - 1] : null; }
   function effectOf(id, level) {
     if (!level) return null;
@@ -433,7 +467,7 @@ input[type=range]{width:140px;min-height:44px}
 
   // ---------- save ----------
   function defaultSave() {
-    return {v: 1, cookies: 0, owned: {classic: 1}, equipped: {ball: 'classic', perks: []},
+    return {v: 1, cookies: 0, owned: {classic: 1}, equipped: {ball: 'classic', perks: [], skin: 'red', weight: 14}, skins: ['red', 'peppermint'],
       stats: {games: 0, high: 0, strikes: 0, turkeys: 0, spares: 0},
       settings: {sound: true, voice: 0.9, music: false, family: false, motion: false, aim: true, hand: 'right', quality: 'auto', bowler: 'm'},
       daily: {date: '', done: false}, ageChosen: false};
@@ -450,8 +484,12 @@ input[type=range]{width:140px;min-height:44px}
     d.owned.classic = 1;
     if (o.equipped && typeof o.equipped === 'object') {
       if (typeof o.equipped.ball === 'string' && d.owned[o.equipped.ball] && UPGRADES[o.equipped.ball].kind === 'ball') d.equipped.ball = o.equipped.ball;
+      if (SKINS[o.equipped.skin]) d.equipped.skin = o.equipped.skin;
+      if (WEIGHTS[o.equipped.weight]) d.equipped.weight = +o.equipped.weight;
       if (Array.isArray(o.equipped.perks)) d.equipped.perks = o.equipped.perks.filter(function (p) { return d.owned[p] && UPGRADES[p].kind === 'perk'; });
     }
+    if (Array.isArray(o.skins)) o.skins.forEach(function (k) { if (SKINS[k] && d.skins.indexOf(k) < 0) d.skins.push(k); });
+    if (d.skins.indexOf(d.equipped.skin) < 0) d.equipped.skin = 'red';
     if (o.stats && typeof o.stats === 'object') Object.keys(d.stats).forEach(function (k) { if (typeof o.stats[k] === 'number' && o.stats[k] >= 0) d.stats[k] = o.stats[k]; });
     if (o.settings && typeof o.settings === 'object') Object.keys(d.settings).forEach(function (k) {
       var v = o.settings[k];
@@ -468,7 +506,7 @@ input[type=range]{width:140px;min-height:44px}
 
   var api = {LINES: LINES, VOICE: VOICE, GNOMES: GNOMES, GNOME_INFO: GNOME_INFO, ADJ: ADJ,
     scoreGame: scoreGame, frameState: frameState, isSplit: isSplit, cookiesFor: cookiesFor, withStuffing: withStuffing,
-    UPGRADES: UPGRADES, priceOf: priceOf, effectOf: effectOf, upgradeName: upgradeName, pickLine: pickLine,
+    UPGRADES: UPGRADES, WEIGHTS: WEIGHTS, SKINS: SKINS, priceOf: priceOf, effectOf: effectOf, upgradeName: upgradeName, pickLine: pickLine,
     mulberry32: mulberry32, dailySeed: dailySeed, dailyChallenge: dailyChallenge, todayStr: todayStr,
     defaultSave: defaultSave, loadSave: loadSave};
   root.NLLCore = api;
@@ -594,14 +632,14 @@ function createSim(C, opt) {
   function throwBall(p) {
     clearBallsKeepPins();
     var ball = p.ball || 'classic', lvl = p.level || 1, perks = p.perks || {};
-    var r = BALL_R * (1 + 0.04 * (perks.bigger || 0)), m = BALL_M, speed = p.speed, spin = p.spin || 0;
-    if (ball === 'fruitcake') { m = BALL_M * 2; speed *= 0.7; }
+    var r = BALL_R * (1 + 0.04 * (perks.bigger || 0)), m = p.mass || BALL_M, speed = p.speed * (p.speedMul || 1), spin = p.spin || 0;
+    if (ball === 'fruitcake') { m *= 2; speed *= 0.7; }
     if (ball === 'rocket') { speed = T.rocketV; spin = 0; }
     if (ball === 'snowball') r = 0.11 * (1 + 0.04 * (perks.bigger || 0));
     var a = (p.angle || 0) * Math.PI / 180;
     var x = Math.max(-HALF + r, Math.min(HALF - r, p.x || 0));
     var b = addBall(r, m, x, r + 0.001, -0.3, new C.Vec3(speed * Math.sin(a), 0, -speed * Math.cos(a)));
-    S = {t: 0, kind: ball, level: lvl, spin: spin, perks: perks, rng: p.rng || Math.random, hitT: -1, firstHit: false,
+    S = {t: 0, kind: ball, level: lvl, spin: spin, hookMul: p.hookMul || 1, perks: perks, rng: p.rng || Math.random, hitT: -1, firstHit: false,
       startStanding: standing(), rc: 0, rcLeft: ball === 'rc' ? 4 : 0, pocket: false, downSeen: {}, done: false,
       r0: r, rMax: (ball === 'snowball' ? [0, 0.16, 0.18, 0.20][lvl] : r) * (ball === 'snowball' ? (1 + 0.04 * (perks.bigger || 0)) : 1),
       gutter: false, maxT: 12};
@@ -683,7 +721,7 @@ function createSim(C, opt) {
           b.velocity.x *= 0.97; b.velocity.z = -T.rocketV;
           b.angularVelocity.set(b.velocity.z / b.radius, 0, -b.velocity.x / b.radius);
         } else if (S.spin) {
-          b.applyForce(new C.Vec3(-T.hookK * S.spin * dryness(z) * Math.min(1.25, Math.max(0.6, 8 / Math.max(v, 1))) * (b.mass / BALL_M), 0, 0), b.position);
+          b.applyForce(new C.Vec3(-T.hookK * S.spin * dryness(z) * Math.min(1.25, Math.max(0.6, 8 / Math.max(v, 1))) * (b.mass / BALL_M) * S.hookMul, 0, 0), b.position);
         }
         if (S.kind === 'rc' && S.rcLeft > 0 && S.rc) {
           var auth = [0, 0.6, 0.9, 1.2][S.level] || 0.6;
@@ -1152,7 +1190,11 @@ const muralTex = canvasTex(2048, 640, (g, w, h) => {
   // candy cane pole and sign
   const px = cx - 420; for (let y = 330; y < 580; y += 20) { g.fillStyle = (y / 20) % 2 ? '#e53935' : '#ffffff'; g.fillRect(px - 9, y, 18, 20); }
   g.fillStyle = '#fdd835'; g.beginPath(); g.arc(px, 326, 16, 0, 7); g.fill();
-  g.fillStyle = '#6d4c2f'; g.fillRect(px + 12, 380, 150, 46); g.fillStyle = '#fff'; g.font = 'bold 28px system-ui, sans-serif'; g.fillText('NORTH POLE', px + 18, 413);
+  g.font = 'bold 26px system-ui, sans-serif'; const sw = g.measureText('NORTH POLE').width + 28;
+  g.fillStyle = '#4a2e1c'; g.fillRect(px + 9, 372, 10, 8); g.fillRect(px + 9, 430, 10, 6);
+  g.fillStyle = '#6d4c2f'; g.fillRect(px + 14, 376, sw, 50); g.strokeStyle = '#3b2412'; g.lineWidth = 4; g.strokeRect(px + 14, 376, sw, 50);
+  g.fillStyle = '#f4f8ff'; g.fillRect(px + 14, 370, sw, 8);
+  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('NORTH POLE', px + 28, 402); g.textBaseline = 'alphabetic';
   // lights along the top edge
   g.strokeStyle = '#123d2a'; g.lineWidth = 6; g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = 18 + Math.abs(Math.sin(x / 128 * Math.PI)) * 30; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
   for (let i = 0; i < 64; i++) { const x = 16 + i * 32, y = 18 + Math.abs(Math.sin(x / 128 * Math.PI)) * 30 + 8; g.fillStyle = ['#ff4d4d', '#4dff88', '#ffd84d', '#4dc3ff', '#ff7ae0'][i % 5]; ell(g, x, y, 6, 9, 0); }
@@ -1622,10 +1664,43 @@ const ballMats = {};
 ['classic', 'rocket', 'rc', 'fruitcake', 'coal', 'snowball'].forEach((k) => {
   ballMats[k] = new THREE.MeshStandardMaterial({map: ballTexture(k), roughness: k === 'classic' || k === 'rocket' ? 0.18 : k === 'rc' ? 0.3 : 0.85, metalness: k === 'rocket' ? 0.6 : 0.05, emissive: k === 'coal' ? 0x331100 : 0x000000});
 });
+// Classic ball looks from the Ball Locker
+function skinTexture(id) {
+  return canvasTex(512, 256, (g, w, h) => {
+    const R = (a, b) => a + Math.random() * (b - a);
+    const swirl = (col, n, lw) => { g.strokeStyle = col; g.lineWidth = lw; for (let i = 0; i < n; i++) { g.beginPath(); g.moveTo(0, R(0, h)); g.bezierCurveTo(w * .3, R(0, h), w * .6, R(0, h), w, R(0, h)); g.stroke(); } };
+    const holes = () => { g.fillStyle = '#111'; [[120, 80], [160, 80], [140, 128]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); }); };
+    if (id === 'peppermint') { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let k = 0; k < 2; k++) { const cx = k ? w * 0.75 : w * 0.25, cy = h / 2; for (let i = 0; i < 12; i += 2) { g.fillStyle = '#d81b1b'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 140, i * Math.PI / 6, (i + 1) * Math.PI / 6); g.fill(); } } g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10); }
+    else if (id === 'cocoa') { g.fillStyle = '#5a3420'; g.fillRect(0, 0, w, h); swirl('rgba(150,95,60,.5)', 12, 14); for (let i = 0; i < 40; i++) { g.fillStyle = '#fff8ef'; g.fillRect(R(0, w), R(0, h), R(8, 16), R(8, 16)); } holes(); }
+    else if (id === 'blue') { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9fe3ff'); gr.addColorStop(1, '#1f6fd1'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2; for (let i = 0; i < 26; i++) { let x = R(0, w), y = R(0, h); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += R(-30, 30); y += R(-30, 30); g.lineTo(x, y); } g.stroke(); } holes(); }
+    else if (id === 'golden') { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.5, '#d4a017'); gr.addColorStop(1, '#8a6500'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff6d0'; for (let x = 0; x < w; x += 64) { g.fillRect(x, h * 0.46, 32, h * 0.08); } holes(); }
+    else if (id === 'sweater') { g.fillStyle = '#b71c1c'; g.fillRect(0, 0, w, h); g.fillStyle = '#2e7d32'; g.fillRect(0, 70, w, 40); g.fillRect(0, 150, w, 40); g.fillStyle = '#fff'; for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 110); g.lineTo(x + 16, 92); g.lineTo(x + 32, 110); g.fill(); g.beginPath(); g.moveTo(x, 150); g.lineTo(x + 16, 168); g.lineTo(x + 32, 150); g.fill(); } for (let x = 24; x < w; x += 64) [36, 222].forEach((y) => { g.fillRect(x - 12, y - 2, 24, 4); g.fillRect(x - 2, y - 12, 4, 24); g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-10, -2, 20, 4); g.fillRect(-2, -10, 4, 20); g.restore(); }); }
+    else if (id === 'gingerbread') { g.fillStyle = '#b86b32'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineCap = 'round'; for (let x = 0; x < w; x += 48) { g.beginPath(); g.moveTo(x, 40); g.quadraticCurveTo(x + 12, 28, x + 24, 40); g.quadraticCurveTo(x + 36, 52, x + 48, 40); g.stroke(); g.beginPath(); g.moveTo(x, 216); g.quadraticCurveTo(x + 12, 204, x + 24, 216); g.quadraticCurveTo(x + 36, 228, x + 48, 216); g.stroke(); } ['#e53935', '#43a047', '#fdd835', '#8e24aa'].forEach((c, i) => { g.fillStyle = c; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(60 + k * 128 + i * 16, 100 + (i % 2) * 50, 12, 0, 7); g.fill(); } }); }
+    else if (id === 'jingle') { g.fillStyle = '#1b5e20'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const x = (i * 97) % w + 20, y = 30 + ((i * 53) % (h - 60)); g.fillStyle = '#ffcc33'; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); g.fillStyle = '#a07000'; g.fillRect(x - 8, y + 2, 16, 3); g.beginPath(); g.arc(x, y + 7, 3, 0, 7); g.fill(); g.fillStyle = '#c62828'; g.fillRect(x - 3, y - 20, 6, 6); } }
+    else if (id === 'galaxy') { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1a0638'); gr.addColorStop(0.5, '#3b1a7a'); gr.addColorStop(1, '#0b1a4a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); swirl('rgba(200,120,255,.18)', 10, 26); for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(255,255,255,' + R(0.4, 1) + ')'; g.beginPath(); g.arc(R(0, w), R(0, h), R(0.6, 2.2), 0, 7); g.fill(); } holes(); }
+    else if (id === 'naughtynice') { g.fillStyle = '#f5f7ff'; g.fillRect(0, 0, w / 2, h); g.fillStyle = '#121212'; g.fillRect(w / 2, 0, w / 2, h); g.fillStyle = '#c62828'; g.fillRect(w / 2 - 6, 0, 12, h); g.fillRect(w - 6, 0, 6, h); g.fillRect(0, 0, 6, h); g.font = 'bold 34px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#2e7d32'; g.fillText('NICE', w / 4, h / 2 + 12); g.fillStyle = '#ff5252'; g.fillText('NAUGHTY', w * 0.75, h / 2 + 12); }
+    else { g.fillStyle = '#8e1b2c'; g.fillRect(0, 0, w, h); swirl('rgba(255,120,140,.35)', 9, 12); holes(); }
+  });
+}
+const skinMats = {};
+function skinMat(id) {
+  if (!Core.SKINS[id]) id = 'red';
+  if (!skinMats[id]) skinMats[id] = new THREE.MeshStandardMaterial({map: skinTexture(id), roughness: id === 'golden' ? 0.28 : id === 'sweater' || id === 'gingerbread' ? 0.75 : 0.18, metalness: id === 'golden' ? 0.3 : 0.05, emissive: id === 'golden' ? 0x3a2a00 : 0x000000});
+  return skinMats[id];
+}
+function matFor(kind) { return kind === 'classic' ? skinMat(save.equipped.skin) : ballMats[kind] || skinMat(save.equipped.skin); }
+const skinSwatch = {};
+function swatchURL(id) {
+  if (skinSwatch[id]) return skinSwatch[id];
+  const src = skinMat(id).map.image, c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  g.beginPath(); g.arc(32, 32, 30, 0, 7); g.clip(); g.drawImage(src, 64, 0, 256, 256, 0, 0, 64, 64);
+  const sh = g.createRadialGradient(22, 20, 2, 32, 32, 34); sh.addColorStop(0, 'rgba(255,255,255,.45)'); sh.addColorStop(0.4, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = sh; g.fillRect(0, 0, 64, 64);
+  return skinSwatch[id] = c.toDataURL();
+}
 const unitBall = new THREE.SphereGeometry(1, 28, 20);
 function makeBallMesh(kind) {
   const grp = new THREE.Group();
-  const m = new THREE.Mesh(unitBall, ballMats[kind] || ballMats.classic); m.castShadow = true; grp.add(m);
+  const m = new THREE.Mesh(unitBall, matFor(kind)); m.castShadow = true; grp.add(m);
   if (kind === 'rc') { const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), toon(0x222222)); ant.position.y = 1.3; grp.add(ant); const tip = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({color: 0xff1744})); tip.position.y = 1.75; grp.add(tip); }
   scene.add(grp);
   return grp;
@@ -1642,7 +1717,7 @@ const flash = new THREE.PointLight(0xffa040, 0, 6); flash.position.set(0, 0.5, -
 // bowler arm (Santa or Mrs. Claus)
 const arm = new THREE.Group();
 const BR = sim.BALL_R;
-const heldBall = new THREE.Mesh(unitBall, ballMats.classic); heldBall.scale.setScalar(BR); heldBall.position.set(0, BR, 0); heldBall.castShadow = true; arm.add(heldBall);
+const heldBall = new THREE.Mesh(unitBall, matFor('classic')); heldBall.scale.setScalar(BR); heldBall.position.set(0, BR, 0); heldBall.castShadow = true; arm.add(heldBall);
 const armSide = new THREE.Group(); arm.add(armSide);
 const mitten = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), toon(0xf5f5f5)); mitten.scale.set(0.06, 0.055, 0.09); mitten.position.set(0.11, 0.12, 0.1); armSide.add(mitten);
 const thumb = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mitten.material); thumb.scale.set(0.022, 0.022, 0.035); thumb.position.set(0.06, 0.16, 0.0); armSide.add(thumb);
@@ -1733,7 +1808,8 @@ function throwLive(t) {
   const lvl = ball === 'classic' ? 1 : ownedLevel(ball) || 1;
   if (ball !== 'classic' && p.charges[ball] !== Infinity) p.charges[ball]--;
   if (ball !== 'classic' && !(p.charges[ball] > 0)) p.sel = 'classic';
-  const params = {x: t.x !== undefined ? t.x : bowlerX, angle: t.angle || 0, speed: t.speed || 8, spin: t.spin || 0, ball, level: lvl, perks: perks(), rng};
+  const W = Core.WEIGHTS[save.equipped.weight] || Core.WEIGHTS[14];
+  const params = {x: t.x !== undefined ? t.x : bowlerX, angle: t.angle || 0, speed: t.speed || 8, spin: t.spin || 0, ball, level: lvl, perks: perks(), rng, mass: W.kg, speedMul: W.speed, hookMul: W.hook};
   G.throwInfo = {ball, params, standingBefore: sim.standing(), rackFull: G.rack.length === 10};
   sim.throwBall(params);
   clearBallMeshes();
@@ -1900,19 +1976,19 @@ function renderChips() {
   const el = $('chips'), p = curPlayer();
   if (!p) { el.hidden = true; return; }
   const ids = Object.keys(p.charges);
-  if (!ids.length) { el.hidden = true; return; }
   el.hidden = false;
   const sel = selectedBall();
   const list = (G.daily && G.daily.type === 'loadout') ? ids : ['classic'].concat(ids);
   el.innerHTML = list.map((id) => {
     const ch = id === 'classic' ? '' : (p.charges[id] === Infinity ? ' <b>&infin;</b>' : ' <b>' + p.charges[id] + '</b>');
-    return '<button class="chip" data-ball="' + id + '" aria-pressed="' + (sel === id) + '"' + (id !== 'classic' && !(p.charges[id] > 0) ? ' disabled' : '') + (phase !== 'aim' ? ' disabled' : '') + '>' + esc(Core.upgradeName(id, fam())) + ch + '</button>';
+    const wt = id === 'classic' ? ' <b>' + save.equipped.weight + ' lb</b>' : '';
+    return '<button class="chip" data-ball="' + id + '" aria-pressed="' + (sel === id) + '"' + (id !== 'classic' && !(p.charges[id] > 0) ? ' disabled' : '') + (phase !== 'aim' ? ' disabled' : '') + '>' + esc(Core.upgradeName(id, fam())) + ch + wt + '</button>';
   }).join('');
 }
 $('chips').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b || phase !== 'aim') return;
   curPlayer().sel = b.dataset.ball; renderChips(); setHint();
-  heldBall.material = ballMats[selectedBall()] || ballMats.classic;
+  heldBall.material = matFor(selectedBall());
   if (b.dataset.ball === 'rc') askTilt();
 });
 function setHint() {
@@ -2041,8 +2117,20 @@ function renderShop() {
   };
   $('shopBalls').innerHTML = ['classic', 'rocket', 'rc', 'fruitcake', 'coal', 'snowball'].map(row).join('');
   $('shopPerks').innerHTML = ['bigger', 'length', 'mistletoe', 'stuffing'].map(row).join('');
+  const wt = save.equipped.weight;
+  $('shopWeights').innerHTML = [8, 10, 12, 14, 16].map((w) => '<button class="btn" data-weight="' + w + '" aria-pressed="' + (wt === w) + '">' + w + ' lb</button>').join('');
+  $('shopWeightDesc').textContent = Core.WEIGHTS[wt].desc;
+  $('shopSkins').innerHTML = Object.keys(Core.SKINS).map((id) => {
+    const k = Core.SKINS[id], own = save.skins.indexOf(id) >= 0, on = save.equipped.skin === id;
+    const act = own ? '<button class="btn" data-skin="' + id + '" aria-pressed="' + on + '">' + (on ? 'Equipped' : 'Equip') + '</button>' : '<button class="btn gold" data-buyskin="' + id + '"' + (save.cookies < k.price ? ' disabled' : '') + '>Buy ' + k.price + '</button>';
+    return '<div class="skin' + (on ? ' on' : '') + '"><img src="' + swatchURL(id) + '" alt="" width="56" height="56"><span class="nm">' + esc(fam() ? k.family : k.name) + '</span><span class="ds">' + esc(fam() && k.fdesc ? k.fdesc : k.desc) + '</span>' + act + '</div>';
+  }).join('');
 }
 $('ovShop').addEventListener('click', (e) => {
+  const wb = e.target.closest('[data-weight]'), sk = e.target.closest('[data-skin]'), bs = e.target.closest('[data-buyskin]');
+  if (wb) { save.equipped.weight = +wb.dataset.weight; persist(); renderShop(); renderChips(); return; }
+  if (sk) { save.equipped.skin = sk.dataset.skin; persist(); heldBall.material = matFor(G ? selectedBall() : 'classic'); renderShop(); return; }
+  if (bs) { const id = bs.dataset.buyskin, pr = Core.SKINS[id].price; if (save.cookies < pr || save.skins.indexOf(id) >= 0) return; save.cookies -= pr; save.skins.push(id); save.equipped.skin = id; persist(); Snd.ding(); toast((fam() ? Core.SKINS[id].family : Core.SKINS[id].name) + ' unlocked'); heldBall.material = matFor(G ? selectedBall() : 'classic'); renderShop(); return; }
   const b = e.target.closest('[data-buy]'), q = e.target.closest('[data-equip]');
   if (b) {
     const id = b.dataset.buy, lv = ownedLevel(id), price = Core.priceOf(id, lv + 1);
@@ -2251,7 +2339,7 @@ function frame() {
   // arm and guide
   arm.visible = phase === 'aim';
   arm.position.set(bowlerX, 0, -0.3);
-  heldBall.material = ballMats[selectedBall()] || ballMats.classic;
+  heldBall.material = matFor(selectedBall());
   guide.visible = phase === 'aim' && save.settings.aim;
   guide.position.x = bowlerX;
   // snow and lights
@@ -2275,14 +2363,14 @@ function frame() {
   // when a gnome talks between throws, the gnome cam pushes in for a close-up
   const spk = Snd.speaking ? gnomeOfPin[Snd.speaking.gnome] : 0;
   let wantFov = 28;
-  if (spk && phase !== 'roll' && gnomeMesh[spk].visible && !motionOff()) {
-    gnomeMesh[spk].userData.head.getWorldPosition(gcFocusT); gcFocusT.y -= 0.075;
+  if (spk && phase !== 'roll' && gnomeMesh[spk].visible && !sim.pinDown(spk) && sim.pins[spk].position.y > 0.05 && !motionOff()) {
+    gnomeMesh[spk].userData.head.getWorldPosition(gcFocusT); gcFocusT.y = Math.max(0.16, gcFocusT.y - 0.075);
     gcDistT = Math.max(0.9, -17.75 - gcFocusT.z); wantFov = gcam.aspect < 1 ? 22 : 17;
   } else { gcFocusT.set(0, 0.19, -18.68); gcDistT = gcamDist; }
   const gk = motionOff() ? 1 : 1 - Math.pow(0.04, rawDt);
   gcFocus.lerp(gcFocusT, gk); gcD += (gcDistT - gcD) * gk;
   if (Math.abs(gcam.fov - wantFov) > 0.01) { gcam.fov += (wantFov - gcam.fov) * gk; gcam.updateProjectionMatrix(); }
-  gcam.position.set(gcFocus.x * 0.55 + Math.sin(tAll * 60) * sh, gcFocus.y + 0.06 + gcD * 0.1 + Math.cos(tAll * 47) * sh, gcFocus.z + gcD);
+  gcam.position.set(gcFocus.x * 0.55 + Math.sin(tAll * 60) * sh, Math.max(0.2, gcFocus.y + 0.06 + gcD * 0.1 + Math.cos(tAll * 47) * sh), gcFocus.z + gcD);
   gcam.lookAt(gcFocus);
   renderer.shadowMap.needsUpdate = true;
   renderer.setScissorTest(true);
@@ -2322,7 +2410,7 @@ window.__NLL = {
   state() {
     return {phase, mode: G && G.mode, cur: G && G.cur, cookies: save.cookies, gameCookies: G && G.cookies, sel: G ? selectedBall() : null,
       players: G ? G.players.map((p) => ({name: p.name, who: p.who, rolls: p.rolls.slice(), total: Core.scoreGame(p.rolls).total, charges: Object.assign({}, p.charges)})) : [],
-      standing: sim.standing(), ballX: sim.balls[0] ? sim.balls[0].position.x : null, ballZ: sim.balls[0] ? sim.balls[0].position.z : null,
+      standing: sim.standing(), ballX: sim.balls[0] ? sim.balls[0].position.x : null, ballZ: sim.balls[0] ? sim.balls[0].position.z : null, ballMass: sim.balls[0] ? sim.balls[0].mass : null,
       quality, snow: snow.visible, slowmo, motionOff: motionOff(), used: G ? G.used.slice() : [], tries: G ? G.tries : 0, camMode, bowlerX};
   },
   setSpeed(k) { TEST.speed = k; },

@@ -126,6 +126,15 @@ group('daily challenge', () => {
   assert.strictEqual(types.size, 3);
   assert.notStrictEqual(C.dailySeed('2026-12-15'), C.dailySeed('2026-12-16'));
 });
+group('ball weights and looks', () => {
+  assert.strictEqual(JSON.stringify(Object.keys(C.WEIGHTS).map(Number)), '[8,10,12,14,16]');
+  assert(C.WEIGHTS[8].hook > C.WEIGHTS[14].hook && C.WEIGHTS[16].kg > C.WEIGHTS[14].kg && C.WEIGHTS[14].speed === 1);
+  const d = C.defaultSave(); assert.strictEqual(d.equipped.weight, 14); assert.strictEqual(d.equipped.skin, 'red'); assert.strictEqual(JSON.stringify(d.skins), '["red","peppermint"]');
+  const l = C.loadSave({v: 1, skins: ['blue', 'bogus'], equipped: {skin: 'blue', weight: 10, ball: 'classic', perks: []}});
+  assert.strictEqual(JSON.stringify(l.skins), '["red","peppermint","blue"]'); assert.strictEqual(l.equipped.skin, 'blue'); assert.strictEqual(l.equipped.weight, 10);
+  const bad = C.loadSave({v: 1, equipped: {skin: 'golden', weight: 13}}); assert.strictEqual(bad.equipped.skin, 'red'); assert.strictEqual(bad.equipped.weight, 14);
+  Object.keys(C.SKINS).forEach((k) => assert(C.SKINS[k].name && C.SKINS[k].family && typeof C.SKINS[k].price === 'number'));
+});
 group('save loading', () => {
   const d = C.defaultSave();
   assert.strictEqual(d.v, 1); assert.strictEqual(d.cookies, 0); assert.strictEqual(d.settings.bowler, 'm');
