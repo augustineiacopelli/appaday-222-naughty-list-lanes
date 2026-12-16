@@ -29,7 +29,7 @@ The pure game logic (scoring, splits, cookies, upgrades, line picking, daily cha
 
 ## Voices
 
-Generated with the open Kokoro-82M text-to-speech model (Apache 2.0) through kokoro-onnx (MIT), then pitch-shifted with ffmpeg rubberband for gnome-sized voices (natural formants for most of the cast, cartoon for Nervous and Sassy) and encoded as 32 kbps mono MP3. The game loads only the clips for the chosen bowler and script.
+Performed with the open Chatterbox text-to-speech model from Resemble AI (MIT), which clones a base voice for each gnome from a Kokoro-82M reference clip (Apache 2.0, via kokoro-onnx, MIT) and adds expressive delivery, then pitch-shifted with ffmpeg rubberband for gnome-sized voices and encoded as 32 kbps mono MP3. Every clip was checked against its caption with a speech recognizer; a handful of lines that Chatterbox could not say cleanly keep their Kokoro take. The game loads only the clips for the chosen bowler and script.
 
 ## Accessibility and settings
 
