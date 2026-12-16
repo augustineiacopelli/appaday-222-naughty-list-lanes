@@ -55,6 +55,7 @@ header.top{flex:0 0 auto;background:var(--accent);padding-top:env(safe-area-inse
 #divider{position:absolute;background:linear-gradient(90deg,#ffcc4d,#e53935,#43a047);pointer-events:none;z-index:2}
 #gcamLabel{position:absolute;z-index:2;font-size:.68rem;font-weight:800;letter-spacing:.5px;color:#ffcc4d;background:rgba(10,18,36,.7);padding:2px 8px;border-radius:999px;pointer-events:none}
 #bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#bubbles.nocap{visibility:hidden}
 .bub{position:absolute;z-index:5;opacity:1;max-width:min(70vw,300px);background:#fff;color:#141414;border:2px solid #141414;border-radius:14px;padding:7px 11px;font-size:.95rem;font-weight:700;line-height:1.25;box-shadow:0 3px 10px rgba(0,0,0,.4);transform:translate(-50%,-100%);transition:opacity .25s}
 .bub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .bub .who{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.6px;opacity:.65}
@@ -162,7 +163,7 @@ input[type=range]{width:140px;min-height:44px}
   <div id="meter" hidden><i id="meterFill"></i></div>
   <div id="rcpad" hidden><span id="rcText">RC: drag or tilt to steer</span></div>
 </div>
-<footer class="foot">Naughty List Lanes &middot; <a href="https://augustineiacopelli.github.io/appaday/">AppADay portfolio</a> &middot; Version 2026-12-16.5</footer>
+<footer class="foot">Naughty List Lanes &middot; <a href="https://augustineiacopelli.github.io/appaday/">AppADay portfolio</a> &middot; Version 2026-12-16.6</footer>
 </div>
 
 <div class="ov" id="ovAge" hidden role="dialog" aria-modal="true" aria-labelledby="ageH">
@@ -237,7 +238,8 @@ input[type=range]{width:140px;min-height:44px}
     <button class="x" data-close="ovSettings" aria-label="Close">&times;</button>
     <h2 id="setH">Settings</h2>
     <div class="set"><label for="sSound">Sound effects</label><input type="checkbox" class="sw" id="sSound"></div>
-    <div class="set"><label for="sVoice">Gnome voices<small>Captions always show</small></label><input type="range" id="sVoice" min="0" max="1" step="0.05"></div>
+    <div class="set"><label for="sVoice">Gnome voices</label><input type="range" id="sVoice" min="0" max="1" step="0.05"></div>
+    <div class="set"><label for="sCaptions">Speech bubbles<small>Captions over the gnomes; they always show when voices are off</small></label><input type="checkbox" class="sw" id="sCaptions"></div>
     <div class="set"><label for="sMusic">Music<small>A little jingle loop</small></label><input type="checkbox" class="sw" id="sMusic"></div>
     <div class="set"><label for="sFamily">Family mode<small>Clean lines and names</small></label><input type="checkbox" class="sw" id="sFamily"></div>
     <div class="set"><label for="sMotion">Reduced motion<small>No snow, slow motion or camera swoops</small></label><input type="checkbox" class="sw" id="sMotion"></div>
@@ -469,7 +471,7 @@ input[type=range]{width:140px;min-height:44px}
   function defaultSave() {
     return {v: 1, cookies: 0, owned: {classic: 1}, equipped: {ball: 'classic', perks: [], skin: 'red', weight: 14}, skins: ['red', 'peppermint'],
       stats: {games: 0, high: 0, strikes: 0, turkeys: 0, spares: 0},
-      settings: {sound: true, voice: 0.9, music: false, family: false, motion: false, aim: true, hand: 'right', quality: 'auto', bowler: 'm'},
+      settings: {sound: true, voice: 0.9, music: false, family: false, motion: false, aim: true, captions: true, hand: 'right', quality: 'auto', bowler: 'm'},
       daily: {date: '', done: false}, ageChosen: false};
   }
   function loadSave(raw) {
@@ -2009,6 +2011,8 @@ function toast(t, big) {
   while (toastsEl.children.length > 3) toastsEl.firstChild.remove();
 }
 const bubblesEl = $('bubbles'); const bubbles = new Map();
+function syncCaptions() { bubblesEl.classList.toggle('nocap', !save.settings.captions && save.settings.voice > 0); }
+syncCaptions();
 function showBubble(line) {
   const d = document.createElement('div'); d.className = 'bub';
   d.innerHTML = '<span class="who">' + esc(Core.GNOME_INFO[line.gnome].name) + '</span>' + esc(line.text);
@@ -2154,14 +2158,16 @@ $('ovShop').addEventListener('click', (e) => {
 });
 // settings
 function renderSettings() {
+  syncCaptions();
   const s = save.settings;
   $('sSound').checked = s.sound; $('sVoice').value = s.voice; $('sMusic').checked = s.music; $('sFamily').checked = s.family;
-  $('sMotion').checked = s.motion; $('sAim').checked = s.aim; $('sHand').checked = s.hand === 'left'; $('sQuality').value = s.quality;
+  $('sMotion').checked = s.motion; $('sAim').checked = s.aim; $('sCaptions').checked = s.captions; $('sHand').checked = s.hand === 'left'; $('sQuality').value = s.quality;
   $('resetConfirm').hidden = true; syncBowlerButtons();
 }
 function bindSet(id, fn) { $(id).addEventListener('change', (e) => { fn(e.target); persist(); Snd.levels(); }); }
 bindSet('sSound', (t) => save.settings.sound = t.checked);
-$('sVoice').addEventListener('input', (e) => { save.settings.voice = +e.target.value; persist(); Snd.levels(); });
+$('sVoice').addEventListener('input', (e) => { save.settings.voice = +e.target.value; persist(); Snd.levels(); syncCaptions(); });
+bindSet('sCaptions', (t) => { save.settings.captions = t.checked; syncCaptions(); });
 bindSet('sMusic', (t) => { save.settings.music = t.checked; Snd.unlock(); });
 bindSet('sFamily', (t) => { save.settings.family = t.checked; Snd.preloadAll(); renderChips(); });
 bindSet('sMotion', (t) => save.settings.motion = t.checked);

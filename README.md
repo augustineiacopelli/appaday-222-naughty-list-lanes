@@ -33,7 +33,7 @@ Performed with the open Chatterbox text-to-speech model from Resemble AI (MIT), 
 
 ## Accessibility and settings
 
-Captions always on, reduced motion (also follows the system setting: no snow, slow motion or camera swoops), aim guide, left-handed mode, voice and effect volume, graphics quality (Auto drops to Low if frames run slow), 44 px touch targets and keyboard play.
+Captions (speech bubbles can be turned off while voices are on), reduced motion (also follows the system setting: no snow, slow motion or camera swoops), aim guide, left-handed mode, voice and effect volume, graphics quality (Auto drops to Low if frames run slow), 44 px touch targets and keyboard play.
 
 Naughty List Lanes is an original game. The gnomes, script and art were made for AppADay.
 
